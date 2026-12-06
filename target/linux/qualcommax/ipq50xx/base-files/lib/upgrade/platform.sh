@@ -370,8 +370,22 @@ linksys_mx_pre_upgrade() {
 	fi
 }
 
+cudy_p5_check_single_rootfs() {
+	local idx
+
+	idx="$(find_mtd_index rootfs)"
+	if [ -z "$idx" ] || [ "$(cat "/sys/class/mtd/mtd$idx/size")" != 126091264 ]; then
+		echo "Cudy P5 U-Boot mod requires a 120.25 MiB rootfs partition"
+		return 1
+	fi
+}
+
 platform_check_image() {
 	case "$(board_name)" in
+	cudy,p5-ubootmod)
+		cudy_p5_check_single_rootfs &&
+			nand_do_platform_check "$(board_name)" "$1"
+		;;
 	cudy,p5|\
 	xiaomi,mi-router-ax3000t-v2)
 		nand_do_platform_check "$(board_name)" "$1"
@@ -407,9 +421,16 @@ platform_do_upgrade() {
 	cudy,p5)
 		cudy_p5_do_upgrade "$1"
 		;;
+	cudy,p5-ubootmod)
+		cudy_p5_check_single_rootfs || {
+			nand_do_upgrade_failed
+			return 1
+		}
+		CI_UBIPART="rootfs"
+		nand_do_upgrade "$1"
+		;;
 	cmcc,mr3000d-ci|\
 	cmcc,pz-l8|\
-	cmcc,rax3000q|\
 	elecom,wrc-x3000gs2|\
 	elecom,wrc-x3000gst2|\
 	iodata,wn-dax3000gr)
@@ -536,6 +557,7 @@ platform_do_upgrade() {
 		remove_oem_ubi_volume kernel
 		nand_do_upgrade "$1"
 		;;
+	tplink,archer-air-r5-v1|\
 	tplink,archer-ax53-v2|\
 	tplink,archer-ax55-v1|\
 	tplink,archer-ax58-v2|\
@@ -668,11 +690,24 @@ platform_do_upgrade() {
 		remove_oem_ubi_volume kernel
 		nand_do_upgrade "$1"
 		;;
+	cmcc,rax3000q|\
+	cucc,vs010|\
 	ruijie,rg-ma3063)
 		# The stock bootipq loader picks the A/B slot from BOOTCONFIG,
 		# not from U-Boot env: always rewrite the OpenWrt "rootfs"
 		# partition in place.
 		CI_UBIPART="rootfs"
+
+		if [ "$(board_name)" = "cmcc,rax3000q" ]; then
+			# With the stock U-Boot a bootdelay of 0 leaves no way
+			# to stop it on the serial console.
+			local delay
+
+			delay=$(fw_printenv -n bootdelay 2>/dev/null)
+			[ -z "$delay" ] || [ "$delay" -eq "0" ] && \
+				fw_setenv bootdelay 3
+		fi
+
 		nand_do_upgrade "$1"
 		;;
 	zte,t5400)

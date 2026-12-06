@@ -11,6 +11,7 @@ case "$board" in
 cmcc,mr3000d-ci|\
 cmcc,pz-l8|\
 cmcc,rax3000q|\
+cucc,vs010|\
 elecom,wrc-x3000gs2|\
 elecom,wrc-x3000gst2|\
 glinet,gl-x2000|\
@@ -25,6 +26,7 @@ zyxel,scr50axe)
 	;;
 glinet,gl-b3000|\
 ruijie,rg-ma3063|\
+tplink,archer-air-r5-v1|\
 tplink,archer-ax53-v2|\
 tplink,archer-ax55-v1|\
 tplink,archer-ax58-v2|\
