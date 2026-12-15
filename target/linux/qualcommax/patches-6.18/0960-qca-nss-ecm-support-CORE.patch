@@ -4,7 +4,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
 
 --- a/drivers/net/tun.c
 +++ b/drivers/net/tun.c
-@@ -936,6 +936,7 @@ static int tun_net_init(struct net_devic
+@@ -940,6 +940,7 @@ static int tun_net_init(struct net_devic
  			     ~(NETIF_F_HW_VLAN_CTAG_TX |
  			       NETIF_F_HW_VLAN_STAG_TX);
  	dev->lltx = true;
@@ -14,7 +14,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  		      (ifr->ifr_flags & TUN_FEATURES);
 --- a/include/linux/if_bridge.h
 +++ b/include/linux/if_bridge.h
-@@ -69,6 +69,9 @@ struct net_bridge;
+@@ -99,6 +99,9 @@ struct net_bridge;
  void brioctl_set(int (*hook)(struct net *net, unsigned int cmd,
  			     void __user *uarg));
  int br_ioctl_call(struct net *net, unsigned int cmd, void __user *uarg);
@@ -24,7 +24,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  
  #if IS_ENABLED(CONFIG_BRIDGE) && IS_ENABLED(CONFIG_BRIDGE_IGMP_SNOOPING)
  int br_multicast_list_adjacent(struct net_device *dev,
-@@ -224,4 +227,34 @@ static inline clock_t br_get_ageing_time
+@@ -254,4 +257,34 @@ static inline clock_t br_get_ageing_time
  }
  #endif
  
@@ -87,7 +87,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  		     __be16 vlan_proto, u16 vlan_id)
 --- a/include/linux/netdevice.h
 +++ b/include/linux/netdevice.h
-@@ -652,6 +652,36 @@ enum netdev_queue_state_t {
+@@ -654,6 +654,36 @@ enum netdev_queue_state_t {
  	__QUEUE_STATE_FROZEN,
  };
  
@@ -124,7 +124,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  #define QUEUE_STATE_DRV_XOFF	(1 << __QUEUE_STATE_DRV_XOFF)
  #define QUEUE_STATE_STACK_XOFF	(1 << __QUEUE_STATE_STACK_XOFF)
  #define QUEUE_STATE_FROZEN	(1 << __QUEUE_STATE_FROZEN)
-@@ -2467,6 +2497,7 @@ struct net_device {
+@@ -2487,6 +2517,7 @@ struct net_device {
  	unsigned long		change_proto_down:1;
  	unsigned long		netns_immutable:1;
  	unsigned long		fcoe_mtu:1;
@@ -132,7 +132,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  
  	struct list_head	net_notifier_list;
  
-@@ -3200,6 +3231,10 @@ enum netdev_cmd {
+@@ -3225,6 +3256,10 @@ enum netdev_cmd {
  	NETDEV_OFFLOAD_XSTATS_REPORT_USED,
  	NETDEV_OFFLOAD_XSTATS_REPORT_DELTA,
  	NETDEV_XDP_FEAT_CHANGE,
@@ -552,7 +552,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
 +/* QCA NSS ECM support - End */
 --- a/net/bridge/br_private.h
 +++ b/net/bridge/br_private.h
-@@ -2362,4 +2362,6 @@ void br_do_suppress_nd(struct sk_buff *s
+@@ -2374,4 +2374,6 @@ void br_do_suppress_nd(struct sk_buff *s
  		       u16 vid, struct net_bridge_port *p, struct nd_msg *msg);
  struct nd_msg *br_is_nd_neigh_msg(const struct sk_buff *skb, struct nd_msg *m);
  bool br_is_neigh_suppress_enabled(const struct net_bridge_port *p, u16 vid);
@@ -639,7 +639,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  }
 --- a/net/ipv4/fib_trie.c
 +++ b/net/ipv4/fib_trie.c
-@@ -1188,6 +1188,9 @@ static int fib_insert_alias(struct trie
+@@ -1191,6 +1191,9 @@ static int fib_insert_alias(struct trie
  static void fib_remove_alias(struct trie *t, struct key_vector *tp,
  			     struct key_vector *l, struct fib_alias *old);
  
@@ -649,7 +649,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  /* Caller must hold RTNL. */
  int fib_table_insert(struct net *net, struct fib_table *tb,
  		     struct fib_config *cfg, struct netlink_ext_ack *extack)
-@@ -1378,6 +1381,9 @@ int fib_table_insert(struct net *net, st
+@@ -1381,6 +1384,9 @@ int fib_table_insert(struct net *net, st
  	rtmsg_fib(RTM_NEWROUTE, htonl(key), new_fa, plen, new_fa->tb_id,
  		  &cfg->fc_nlinfo, nlflags);
  succeeded:
@@ -659,7 +659,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  	return 0;
  
  out_remove_new_fa:
-@@ -1746,6 +1752,9 @@ int fib_table_delete(struct net *net, st
+@@ -1751,6 +1757,9 @@ int fib_table_delete(struct net *net, st
  	if (READ_ONCE(fa_to_delete->fa_state) & FA_S_ACCESSED)
  		rt_cache_flush(cfg->fc_nlinfo.nl_net);
  
@@ -669,7 +669,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  	fib_release_info(fa_to_delete->fa_info);
  	alias_free_mem_rcu(fa_to_delete);
  	return 0;
-@@ -2383,6 +2392,20 @@ void __init fib_trie_init(void)
+@@ -2392,6 +2401,20 @@ void __init fib_trie_init(void)
  					   0, SLAB_PANIC | SLAB_ACCOUNT, NULL);
  }
  
@@ -732,7 +732,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  static inline const void *choose_neigh_daddr(const struct in6_addr *p,
  					     struct sk_buff *skb,
  					     const void *daddr)
-@@ -4622,6 +4625,10 @@ int ipv6_route_ioctl(struct net *net, un
+@@ -4637,6 +4640,10 @@ int ipv6_route_ioctl(struct net *net, un
  		break;
  	}
  
@@ -743,7 +743,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  	return err;
  }
  
-@@ -5685,11 +5692,17 @@ static int inet6_rtm_delroute(struct sk_
+@@ -5708,11 +5715,17 @@ static int inet6_rtm_delroute(struct sk_
  	}
  
  	if (cfg.fc_mp) {
@@ -763,7 +763,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  }
  
  static int inet6_rtm_newroute(struct sk_buff *skb, struct nlmsghdr *nlh,
-@@ -5706,9 +5719,15 @@ static int inet6_rtm_newroute(struct sk_
+@@ -5729,9 +5742,15 @@ static int inet6_rtm_newroute(struct sk_
  		cfg.fc_metric = IP6_RT_PRIO_USER;
  
  	if (cfg.fc_mp)
@@ -781,7 +781,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  }
  
  /* add the overhead of this fib6_nh to nexthop_len */
-@@ -6548,6 +6567,20 @@ static int ip6_route_dev_notify(struct n
+@@ -6576,6 +6595,20 @@ static int ip6_route_dev_notify(struct n
  	return NOTIFY_OK;
  }
  

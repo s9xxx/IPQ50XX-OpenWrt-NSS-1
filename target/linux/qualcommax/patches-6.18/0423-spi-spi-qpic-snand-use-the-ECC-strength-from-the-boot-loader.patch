@@ -13,7 +13,7 @@ Signed-off-by: Feiyang Yu <2541290956@qq.com>
 ---
 --- a/drivers/spi/spi-qpic-snand.c
 +++ b/drivers/spi/spi-qpic-snand.c
-@@ -245,6 +245,19 @@ static const struct mtd_ooblayout_ops qc
+@@ -246,6 +246,19 @@ static const struct mtd_ooblayout_ops qc
  	.free = qcom_spi_ooblayout_free,
  };
  
@@ -33,7 +33,7 @@ Signed-off-by: Feiyang Yu <2541290956@qq.com>
  static int qcom_spi_ecc_init_ctx_pipelined(struct nand_device *nand)
  {
  	struct qcom_nand_controller *snandc = nand_to_qcom_snand(nand);
-@@ -264,6 +277,10 @@ static int qcom_spi_ecc_init_ctx_pipelin
+@@ -265,6 +278,10 @@ static int qcom_spi_ecc_init_ctx_pipelin
  	if (user->step_size && user->strength) {
  		ecc_cfg->step_size = user->step_size;
  		ecc_cfg->strength = user->strength;

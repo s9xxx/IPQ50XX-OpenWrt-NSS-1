@@ -45,7 +45,7 @@ Signed-off-by: Stanislaw Pal <kuncy7@gmail.com>
  EXPORT_SYMBOL_GPL(br_fdb_entry_refresh);
 --- a/net/bridge/br_vlan.c
 +++ b/net/bridge/br_vlan.c
-@@ -961,7 +961,7 @@ int br_dev_is_vlan_filter_enabled(struct
+@@ -962,7 +962,7 @@ int br_dev_is_vlan_filter_enabled(struct
  			return -ENOENT;
  		}
  
@@ -54,7 +54,7 @@ Signed-off-by: Stanislaw Pal <kuncy7@gmail.com>
  	} else if (dev->priv_flags & IFF_BRIDGE_PORT) {
  		/*
  		 * It's a bridge port
-@@ -977,7 +977,7 @@ int br_dev_is_vlan_filter_enabled(struct
+@@ -978,7 +978,7 @@ int br_dev_is_vlan_filter_enabled(struct
  
  		p = br_port_get_rcu(dev);
  		if (p)

@@ -21,7 +21,7 @@ Assisted-by: Claude
 ---
 --- a/drivers/net/ethernet/stmicro/stmmac/enh_desc.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/enh_desc.c
-@@ -237,10 +237,9 @@ static int enh_desc_get_rx_status(struct
+@@ -258,10 +258,9 @@ static int enh_desc_get_rx_status(struct
  		x->da_rx_filter_fail++;
  		ret = discard_frame;
  	}
@@ -55,7 +55,7 @@ Assisted-by: Claude
  #include <net/page_pool/helpers.h>
  #include <net/pkt_cls.h>
  #include <net/xdp_sock_drv.h>
-@@ -5308,6 +5309,22 @@ static struct stmmac_xdp_buff *xsk_buff_
+@@ -5331,6 +5332,22 @@ static struct stmmac_xdp_buff *xsk_buff_
  	return (struct stmmac_xdp_buff *)xdp;
  }
  
@@ -78,7 +78,7 @@ Assisted-by: Claude
  static int stmmac_rx_zc(struct stmmac_priv *priv, int limit, u32 queue)
  {
  	struct stmmac_rxq_stats *rxq_stats = &priv->xstats.rxq_stats[queue];
-@@ -5378,6 +5395,8 @@ read_again:
+@@ -5403,6 +5420,8 @@ read_again:
  		/* check if managed by the DMA otherwise go ahead */
  		if (unlikely(status & dma_own))
  			break;
@@ -87,7 +87,7 @@ Assisted-by: Claude
  
  		/* Prefetch the next RX descriptor */
  		next_entry = STMMAC_NEXT_ENTRY(rx_q->cur_rx,
-@@ -5578,6 +5597,8 @@ read_again:
+@@ -5617,6 +5636,8 @@ read_again:
  		/* check if managed by the DMA otherwise go ahead */
  		if (unlikely(status & dma_own))
  			break;

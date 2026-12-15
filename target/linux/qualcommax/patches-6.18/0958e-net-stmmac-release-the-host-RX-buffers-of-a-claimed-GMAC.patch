@@ -40,7 +40,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
 ---
 --- a/drivers/net/ethernet/stmicro/stmmac/stmmac.h
 +++ b/drivers/net/ethernet/stmicro/stmmac/stmmac.h
-@@ -281,6 +281,7 @@ struct stmmac_priv {
+@@ -282,6 +282,7 @@ struct stmmac_priv {
  	const struct qca_dwmac_dp_owner *dp_owner;
  	void *dp_ctx;
  	bool dp_irq_off;	/* dev->irq masked for the claim */
@@ -50,7 +50,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  	struct rtnl_link_stats64 dp_stats;	/* owner traffic of finished claims */
 --- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-@@ -2405,6 +2405,8 @@ static void stmmac_dp_stats_add(struct r
+@@ -2410,6 +2410,8 @@ static void stmmac_dp_stats_add(struct r
  		t[i] += f[i];
  }
  
@@ -59,7 +59,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  /**
   * qca_dwmac_dp_claim - hand the data plane of a dwmac netdev to an owner
   * @dev: stmmac netdev, must be running
-@@ -2437,10 +2439,22 @@ int qca_dwmac_dp_claim(struct net_device
+@@ -2442,10 +2444,22 @@ int qca_dwmac_dp_claim(struct net_device
  		return -ENETDOWN;
  
  	/*
@@ -83,7 +83,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  	 */
  	netif_tx_disable(dev);
  	stmmac_disable_all_queues(priv);
-@@ -2471,8 +2485,10 @@ int qca_dwmac_dp_claim(struct net_device
+@@ -2476,8 +2490,10 @@ int qca_dwmac_dp_claim(struct net_device
  	 * the host DMA is stopped and the uniphy PCS polls the in-band link
  	 * state - so mask it until release.
  	 */
@@ -96,7 +96,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  
  	/*
  	 * The xmit hook reads dp_owner locklessly (acquire, paired with this
-@@ -2500,13 +2516,17 @@ EXPORT_SYMBOL(qca_dwmac_dp_claim);
+@@ -2505,13 +2521,17 @@ EXPORT_SYMBOL(qca_dwmac_dp_claim);
   * redirect. Deliberately does NOT restart the host DMA: its ring state is
   * stale after the firmware owned the controller, so TX queues are left
   * disabled and the caller must bounce the interface (dev_close/dev_open,
@@ -115,7 +115,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  
  	if (!dev || dev->netdev_ops != &stmmac_netdev_ops)
  		return -EINVAL;
-@@ -2538,11 +2558,22 @@ int qca_dwmac_dp_release(struct net_devi
+@@ -2543,11 +2563,22 @@ int qca_dwmac_dp_release(struct net_devi
  	mutex_unlock(&priv->dp_link_lock);
  
  	/*
@@ -140,7 +140,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  		priv->dp_irq_off = false;
  		enable_irq(dev->irq);
  	}
-@@ -2624,6 +2655,7 @@ EXPORT_SYMBOL(qca_dwmac_dp_rx_kick);
+@@ -2629,6 +2660,7 @@ EXPORT_SYMBOL(qca_dwmac_dp_rx_kick);
  #define QCA_DWMAC_DMA_TX_BASE_ADDR	0x00001010
  #define QCA_DWMAC_DMA_CUR_TX_DESC	0x00001048
  #define QCA_DWMAC_DMA_CUR_RX_DESC	0x0000104c
@@ -148,7 +148,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  #define QCA_DWMAC_DMA_RS(st)		(((st) >> 17) & 7)
  #define QCA_DWMAC_DMA_TS(st)		(((st) >> 20) & 7)
  #define QCA_DWMAC_DMA_POLLS		100
-@@ -2736,6 +2768,114 @@ void qca_dwmac_dp_mac_set(struct net_dev
+@@ -2741,6 +2773,114 @@ void qca_dwmac_dp_mac_set(struct net_dev
  }
  EXPORT_SYMBOL(qca_dwmac_dp_mac_set);
  
@@ -263,7 +263,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  /**
   *  stmmac_dma_operation_mode - HW DMA operation mode
   *  @priv: driver private structure
-@@ -3965,7 +4105,7 @@ static void stmmac_free_irq(struct net_d
+@@ -3975,7 +4115,7 @@ static void stmmac_free_irq(struct net_d
  			free_irq(priv->sfty_irq, dev);
  		fallthrough;
  	case REQ_IRQ_ERR_WOL:
@@ -272,7 +272,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  		if (priv->dp_irq_off) {
  			priv->dp_irq_off = false;
  			enable_irq(dev->irq);
-@@ -4288,6 +4428,7 @@ static int __stmmac_open(struct net_devi
+@@ -4298,6 +4438,7 @@ static int __stmmac_open(struct net_devi
  		if (priv->dma_conf.tx_queue[i].tbs & STMMAC_TBS_EN)
  			dma_conf->tx_queue[i].tbs = priv->dma_conf.tx_queue[i].tbs;
  	memcpy(&priv->dma_conf, dma_conf, sizeof(*dma_conf));
@@ -280,7 +280,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  
  	/* The PHY is suspended when the interface is reopened without
  	 * disconnecting the PHY, e.g. on MTU change. IEEE 802.3 allows PHYs
-@@ -6208,6 +6349,18 @@ static int stmmac_napi_poll_rx(struct na
+@@ -6247,6 +6388,18 @@ static int stmmac_napi_poll_rx(struct na
  	u32 chan = ch->index;
  	int work_done;
  
@@ -299,7 +299,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  	rxq_stats = &priv->xstats.rxq_stats[chan];
  	u64_stats_update_begin(&rxq_stats->napi_syncp);
  	u64_stats_inc(&rxq_stats->napi.poll);
-@@ -6269,6 +6422,18 @@ static int stmmac_napi_poll_rxtx(struct
+@@ -6308,6 +6461,18 @@ static int stmmac_napi_poll_rxtx(struct
  	struct stmmac_txq_stats *txq_stats;
  	u32 chan = ch->index;
  
@@ -318,7 +318,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  	rxq_stats = &priv->xstats.rxq_stats[chan];
  	u64_stats_update_begin(&rxq_stats->napi_syncp);
  	u64_stats_inc(&rxq_stats->napi.poll);
-@@ -7201,6 +7366,19 @@ static int stmmac_bpf(struct net_device
+@@ -7240,6 +7405,19 @@ static int stmmac_bpf(struct net_device
  {
  	struct stmmac_priv *priv = netdev_priv(dev);
  
@@ -338,7 +338,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  	switch (bpf->command) {
  	case XDP_SETUP_PROG:
  		return stmmac_xdp_set_prog(priv, bpf->prog, bpf->extack);
-@@ -7429,6 +7607,7 @@ int stmmac_xdp_open(struct net_device *d
+@@ -7468,6 +7646,7 @@ int stmmac_xdp_open(struct net_device *d
  			   __func__);
  		goto init_error;
  	}
@@ -346,7 +346,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  
  	stmmac_reset_queues_param(priv);
  
-@@ -8323,6 +8502,13 @@ int stmmac_suspend(struct device *dev)
+@@ -8375,6 +8554,13 @@ int stmmac_suspend(struct device *dev)
  	if (!ndev || !netif_running(ndev))
  		goto suspend_bsp;
  
