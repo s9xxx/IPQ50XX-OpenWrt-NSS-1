@@ -68,15 +68,23 @@ one release per build, tagged `ipq50xx-YYYY.MM.DD` (a second build on the same d
 gets `-2`). The newest five are kept. Their kernel module repositories stay
 longer, for the newest eight builds, see below.
 
-**Sysupgrade images only.** Flash `openwrt-qualcommax-ipq50xx-<device>-squashfs-sysupgrade.bin`
-over a running OpenWrt, from LuCI or with `sysupgrade`. There is no factory
-image: a board that is not in official OpenWrt needs a plain OpenWrt image
-built from this tree first (Quick start below), and a board that is gets the
-official one. `sha256sums-<group>.txt` next to the images has the checksums.
-The H3C Magic boards (BX54 EU, NX30, NX54, RC3000) are the exception: they are first
-installed from the stock web UI with their `factory` image
-(`…-squashfs-factory-<model>.bin`), which the release carries next to the
-sysupgrade image; the commit that adds each board has the steps.
+**One sysupgrade image per board, plus a factory image where the board has one.**
+Flash `openwrt-qualcommax-ipq50xx-<device>-squashfs-sysupgrade.bin` over a
+running OpenWrt, from LuCI or with `sysupgrade`.
+`openwrt-qualcommax-ipq50xx-<device>-squashfs-factory.ubi` is the bare UBI
+volume for `ubiformat` from U-Boot, with the kernel inside the volume. The H3C
+Magic boards (BX54 EU, NX30, NX54, RC3000) are installed that way, from U-Boot:
+the `factory-<model>.bin` their stock web UI takes is still built, but the
+release does not publish it. Boards whose stock firmware only takes its own
+container get that too, or instead: ELECOM, I-O DATA, Linksys and MERCUSYS ship
+a `.bin`, GL.iNet and Xunison an `.img`, Netgear a `ui-factory.tar`. The four
+Linksys MR/MX in these groups (MR5500, MX2000, MX5500, SPNMX56) and the AVM
+FRITZ!Box 4050 have no `factory.ubi`: their kernel sits in its own mtd partition,
+so a kernel-less UBI volume would not boot - use their own factory image, or
+install over a running OpenWrt. The TP-Link EX511 v2 has no factory image at all:
+it is installed over a running OpenWrt. A board that is not in official OpenWrt
+still needs a plain OpenWrt image built from this tree first (Quick start below).
+`sha256sums-<group>.txt` next to the images has the checksums.
 
 The TP-Link Archer Air R5 v1 is installed from the stock web UI too: *Advanced ->
 System -> Firmware Update* takes
@@ -113,10 +121,14 @@ our own AX55 has the older RTL8367S.
 Every image is built with the whole plane in: `nss-tools-dwmac`, firmware
 12.5-210 in the `std` group and 12.2-156 in the `256m` group (12.2-156 in both
 up to `ipq50xx-2026.10.14`, 12.5-210 in both up to `ipq50xx-2026.11.11`), VLAN and PPPoE managers, ath11k with the NSS patches, plus `ip-full`
-and `iperf3` for checking it. There is no LuCI in the images:
-`apk update && apk add luci` installs it, and `apk add luci-app-nss` then adds
-Status -> NSS Offload. Like any package added later, LuCI is gone after a
-sysupgrade and has to be installed again. Boards come in two groups, because
+and `iperf3` for checking it. LuCI (Aurora theme, zh_Hans) is in the image,
+with two in-tree applications: `luci-app-nss` adds Status -> NSS Offload, and
+`luci-app-ledoff` adds System -> 指示灯, a daily window that switches all
+panel LEDs off and restores them afterwards. Its defaults are enabled=1,
+disable_led=0, start=00:00, end=07:00 — the window is off until `disable_led`
+is ticked. Both are built in this tree (not in an official feed) and published
+in the repository below, so after a sysupgrade they can be restored with
+`apk add luci-app-nss luci-app-ledoff`. Boards come in two groups, because
 the NSS firmware version and the NSS memory profile are a build-time choice for
 the whole image (both groups carry the 802.11s mesh offload). ath11k
 picks its own memory profile when a radio probes, from the RAM size (see
@@ -125,7 +137,7 @@ picks its own memory profile when a radio probes, from the RAM size (see
 | group | boards | memory profile |
 |---|---|---|
 | `std` | 512 MB and 1 GB boards (the release notes list them) | ath11k 512M or 1G by the RAM size (picked at boot), NSS medium |
-| `256m` | China Unicom VS010, CMCC RAX3000Q, Cudy P5 (also the U-Boot mod layout), H3C Magic NX30, H3C Magic RC3000 v1, v2 and v3, Ruijie RG-MA3063, TP-Link Archer Air R5 v1, TP-Link Archer AX53 v2, TP-Link Archer AX58 v2, TP-Link EX511 v2, Xiaomi CR8806 (also CR8808, CR8809, Redmi AX3000), Xiaomi Redmi AX3000 (single rootfs layout), Xiaomi Mi Router AX3000T v2 | ath11k 256M (picked at boot), NSS low |
+| `256m` | China Unicom VS010, CMCC RAX3000Q, Cudy P5 (also the U-Boot mod layout), H3C Magic NX30, H3C Magic RC3000 v1, v2 and v3, Mercusys MR80X v2, Ruijie RG-MA3063, TP-Link Archer Air R5 v1, TP-Link Archer AX53 v2, TP-Link Archer AX58 v2, TP-Link EX511 v2, Xiaomi CR8806 (also CR8808, CR8809, Redmi AX3000), Xiaomi Redmi AX3000 (single rootfs layout), Xiaomi Mi Router AX3000T v2 | ath11k 256M (picked at boot), NSS low |
 
 The exact configuration of each group is in `.github/ci/ipq50xx/` (`common.config`
 + `<group>.config` + `kmods-extra.config`) and, for a given release, in the
@@ -1013,15 +1025,17 @@ OOM-killed the AP daemon on a single iperf3 run. What it needed, all in the bran
   n2h_wifi_pool_buf=0`, gated on `qcom,ipq5018` in the device tree's
   compatible list). The profile shipped before was QSDK's IPQ807x
   `ap-ac02` one with two digits transposed; its 4096-buffer Wi-Fi pool is
-  what produced the OOM. The script ships with `kmod-ath11k` on every
-  qualcommax target and picks the profile from `MemTotal` alone, so a
-  256 MB IPQ807x or IPQ60xx board keeps those earlier values. The counts
-  matter more than they look: every payload the firmware holds is
-  `alloc_skb(1984 + 64)` on the host, and on 64-bit that is 2368 bytes
-  with `skb_shared_info`, which kmalloc rounds up to 4096 - twice what
-  the 32-bit stock kernel pays per buffer. Watch `drv_nss_skb_count` in
-  `/sys/kernel/debug/qca-nss-drv/stats/drv` (~3250 idle, ~4500 after a
-  load run), not `Slab`.
+  what produced the OOM. `n2h_wifi_pool_buf=0` means the pool is left
+  unset: the driver takes 32 to 131072 and refuses a 0 before it reaches
+  the firmware, so the script does not write it. The script ships with
+  `kmod-ath11k` on every qualcommax target and picks the profile from
+  `MemTotal` alone, so a 256 MB IPQ807x or IPQ60xx board keeps those
+  earlier values. The counts matter more than they look: every payload the
+  firmware holds is `alloc_skb(1984 + 64)` on the host, and on 64-bit that
+  is 2368 bytes with `skb_shared_info`, which kmalloc rounds up to 4096 -
+  twice what the 32-bit stock kernel pays per buffer. Watch
+  `drv_nss_skb_count` in `/sys/kernel/debug/qca-nss-drv/stats/drv` (~3250
+  idle, ~4500 after a load run), not `Slab`.
 - **`coherent_pool=512K`** in the board DTS instead of the 2M every other
   board passes - only safe together with patch `0828` below. 2M costs
   three pools of 2 MiB, one of which doubles itself: 8 MiB.
