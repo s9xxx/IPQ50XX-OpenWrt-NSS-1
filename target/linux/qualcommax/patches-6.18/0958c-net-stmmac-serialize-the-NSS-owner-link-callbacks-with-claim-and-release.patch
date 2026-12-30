@@ -117,7 +117,7 @@ Signed-off-by: Vadim Deiss <letechnarb@gmail.com>
  
  	tx_q = &priv->dma_conf.tx_queue[queue];
  	txq_stats = &priv->xstats.txq_stats[queue];
-@@ -7966,6 +7997,7 @@ int stmmac_dvr_probe(struct device *devi
+@@ -7968,6 +7999,7 @@ int stmmac_dvr_probe(struct device *devi
  		u64_stats_init(&priv->xstats.txq_stats[i].q_syncp);
  		u64_stats_init(&priv->xstats.txq_stats[i].napi_syncp);
  	}

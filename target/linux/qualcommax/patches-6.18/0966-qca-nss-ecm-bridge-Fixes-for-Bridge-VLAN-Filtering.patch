@@ -37,7 +37,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
 
 --- a/include/linux/if_bridge.h
 +++ b/include/linux/if_bridge.h
-@@ -126,6 +126,11 @@ int br_vlan_get_info_rcu(const struct ne
+@@ -156,6 +156,11 @@ int br_vlan_get_info_rcu(const struct ne
  bool br_mst_enabled(const struct net_device *dev);
  int br_mst_get_info(const struct net_device *dev, u16 msti, unsigned long *vids);
  int br_mst_get_state(const struct net_device *dev, u16 msti, u8 *state);
@@ -49,7 +49,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  #else
  static inline bool br_vlan_enabled(const struct net_device *dev)
  {
-@@ -147,8 +152,22 @@ static inline int br_vlan_get_pvid_rcu(c
+@@ -177,8 +182,22 @@ static inline int br_vlan_get_pvid_rcu(c
  	return -EINVAL;
  }
  
@@ -114,7 +114,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  }
 --- a/net/bridge/br_vlan.c
 +++ b/net/bridge/br_vlan.c
-@@ -937,8 +937,179 @@ int br_vlan_get_proto(const struct net_d
+@@ -938,8 +938,179 @@ int br_vlan_get_proto(const struct net_d
  }
  EXPORT_SYMBOL_GPL(br_vlan_get_proto);
  

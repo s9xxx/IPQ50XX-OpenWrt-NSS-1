@@ -47,7 +47,7 @@ Signed-off-by: Stanislaw Pal <kuncy7@gmail.com>
 
 --- a/drivers/net/dsa/qca/qca8k-8xxx.c
 +++ b/drivers/net/dsa/qca/qca8k-8xxx.c
-@@ -1648,10 +1648,18 @@ static void qca8k_mib_autocast_handler(s
+@@ -1652,10 +1652,18 @@ static void qca8k_mib_autocast_handler(s
  	mib_ethhdr = (struct mib_ethhdr *)skb_mac_header(skb);
  	mib_eth_data = &priv->mib_eth_data;
  
@@ -66,7 +66,7 @@ Signed-off-by: Stanislaw Pal <kuncy7@gmail.com>
  	if (port != mib_eth_data->req_port)
  		goto exit;
  
-@@ -1676,9 +1684,17 @@ static void qca8k_mib_autocast_handler(s
+@@ -1680,9 +1688,17 @@ static void qca8k_mib_autocast_handler(s
  	}
  
  exit:
@@ -86,7 +86,7 @@ Signed-off-by: Stanislaw Pal <kuncy7@gmail.com>
  }
  
  static int
-@@ -1693,13 +1709,25 @@ qca8k_get_ethtool_stats_eth(struct dsa_s
+@@ -1697,13 +1713,25 @@ qca8k_get_ethtool_stats_eth(struct dsa_s
  
  	mutex_lock(&mib_eth_data->mutex);
  
@@ -115,7 +115,7 @@ Signed-off-by: Stanislaw Pal <kuncy7@gmail.com>
  
  	/* Send mib autocast request */
  	ret = regmap_update_bits(priv->regmap, QCA8K_REG_MIB,
-@@ -1715,6 +1743,14 @@ qca8k_get_ethtool_stats_eth(struct dsa_s
+@@ -1719,6 +1747,14 @@ qca8k_get_ethtool_stats_eth(struct dsa_s
  	ret = wait_for_completion_timeout(&mib_eth_data->rw_done, QCA8K_ETHERNET_TIMEOUT);
  
  exit:
@@ -130,7 +130,7 @@ Signed-off-by: Stanislaw Pal <kuncy7@gmail.com>
  	mutex_unlock(&mib_eth_data->mutex);
  
  	return ret;
-@@ -2391,6 +2427,7 @@ qca8k_sw_probe(struct mdio_device *mdiod
+@@ -2395,6 +2431,7 @@ qca8k_sw_probe(struct mdio_device *mdiod
  	init_completion(&priv->mgmt_eth_data.rw_done);
  
  	mutex_init(&priv->mib_eth_data.mutex);

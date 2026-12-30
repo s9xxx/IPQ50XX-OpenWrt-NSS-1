@@ -34,7 +34,7 @@ Signed-off-by: Stanislaw Pal <kuncy7@gmail.com>
  	.cache_type = REGCACHE_NONE, /* Explicitly disable CACHE */
  	.max_raw_read = 32, /* mgmt eth can read up to 8 registers at time */
  	/* ATU regs suffer from a bug where some data are not correctly
-@@ -1878,8 +1877,11 @@ qca8k_conduit_change(struct dsa_switch *
+@@ -1882,8 +1881,11 @@ qca8k_conduit_change(struct dsa_switch *
  	if (dp->index != 0)
  		return;
  
@@ -47,7 +47,7 @@ Signed-off-by: Stanislaw Pal <kuncy7@gmail.com>
  
  	/* Management over Ethernet rides on the Atheros header, which
  	 * tag_8021q has turned off in the switch; MDIO does the job then.
-@@ -1887,8 +1889,8 @@ qca8k_conduit_change(struct dsa_switch *
+@@ -1891,8 +1893,8 @@ qca8k_conduit_change(struct dsa_switch *
  	priv->mgmt_conduit = operational && priv->tag_proto == DSA_TAG_PROTO_QCA ?
  			     (struct net_device *)conduit : NULL;
  
@@ -57,7 +57,7 @@ Signed-off-by: Stanislaw Pal <kuncy7@gmail.com>
  }
  
  static int qca8k_connect_tag_protocol(struct dsa_switch *ds,
-@@ -2038,11 +2040,11 @@ static int qca8k_change_tag_protocol(str
+@@ -2042,11 +2044,11 @@ static int qca8k_change_tag_protocol(str
  		/* Management frames need the Atheros header; from here on
  		 * every register access goes over MDIO.
  		 */
